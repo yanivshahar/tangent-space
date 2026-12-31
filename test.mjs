@@ -1,57 +1,99 @@
-// Run with node --test test.mjs. No network or browser dependencies.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const source=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const js=['scenes.js','geometry.js','illustrations.js'].map(source).join('\n');
-const {scenes,drawings,torus}=runInNewContext(js+'\n;({scenes,drawings,torus})',{num:x=>x.toFixed(2)});
-const noop=()=>{};
-const pen=Object.fromEntries(['line','txt','arrow','glow','ring','arc','dot','grid','shape','bar','fill'].map(n=>[n,noop]));
-const show=(id,t,p=[0,0],toggle=false)=>drawings[id](pen,t,p,toggle);
-test('All 27 deep links are unique and each scene has a renderer and explanation',()=>{
- assert.equal(scenes.length,27);
- assert.equal(new Set(scenes.map(s=>s.id)).size,scenes.length);
- assert.equal(scenes.filter(s=>s.exercise&&s.hint).length,5);
+const {scenes,field,cylinder,quotient,polar,latitude,route,dot,step,scale,illustrator}=
+ runInNewContext(js+'\n;({scenes,field,cylinder,quotient,polar,latitude,route,dot,step,scale,illustrator})');
+const {PI,cos,sin,hypot}=Math;
+function near(a,b,tol=1e-7){
+ if(Array.isArray(a)){
+  assert.equal(a.length,b.length);
+  a.forEach((x,i)=>near(x,b[i],tol));
+ }else assert.ok(Math.abs(a-b)<tol,a+' ≠ '+b);
+}
+function derivative(f,t,h=1e-5){
+ return scale(step(f(t+h),f(t-h),-1),1/(2*h));
+}
+function project(v,n){return step(v,n,-dot(v,n))}
+test('Every experiment has distinct navigation, notes and finite endpoint readouts',()=>{
+ assert.equal(scenes.length,6);
+ assert.equal(new Set(scenes.map(s=>s.id)).size,6);
  for(const s of scenes){
-  assert.ok(s.heading&&s.source&&s.proof&&s.prompt,s.id);
-  assert.ok(s.initial>=0&&s.initial<=1,s.id);
-  assert.ok(Number.isInteger(s.mesh)||typeof drawings[s.id]==='function',s.id)
+  assert.ok(s.name&&s.notes&&s.source&&s.guide);
+  for(const v of s.control.slice(1,4))for(const m of [0,1]){
+   const y=s.extra?.[3];
+   assert.doesNotMatch(s.read(v,y,m)+s.result(v,y,m),/undefined|NaN|Infinity/);
+  }
  }
 });
-test('A cut is excluded, and relocating it changes the coordinate',()=>{
- assert.match(show('pendulum',0,[0,0]),/undefined/);
- assert.match(show('pendulum',1,[0,0]),/3.14/);
- assert.match(show('pendulum',1,[.5,0]),/undefined/);
-});
-test('The torus closes independently in both angular parameters',()=>{
- const a=torus(.31,.21);
- for(const b of [torus(1.31,.21),torus(.31,1.21)])assert.ok(a.every((v,j)=>Math.abs(v-b[j])<1e-12));
-});
-test('Regular level, critical singleton and empty fiber',()=>{
- for(const [t,expected] of [[0,'empty'],[.2,'critical'],[1,'radius']]){
-  let caption;
-  drawings.levels({...pen,txt:(x,y,v)=>caption=v},t);
-  assert.match(caption,new RegExp(expected));
+test('Bending preserves arc length and the tangential part of the derivative',()=>{
+ for(const k of [0,.1,.7,1])for(const s of [-1,0,.53,1.9])for(const mode of [0,1]){
+  const {n,ambient,tangent}=field(k,s,mode);
+  near(derivative(u=>cylinder(k,u),s),field(k,s,0).V);
+  near(derivative(u=>field(k,u,mode).V,s),ambient);
+  near(project(ambient,n),tangent);
+  near(hypot(...tangent),mode);
  }
 });
-test('Three open arcs of width exactly 120 degrees still miss their endpoints',()=>{
- assert.match(show('atlas',.5),/fails/);
- assert.match(show('atlas',.51),/Smooth atlas/);
+test('Polar components and the frame give the physical angular rate',()=>{
+ for(const m of [0,1])for(const t of [0,.27,PI,5.3]){
+  const {v:[a,b],rate,correction}=polar(t,m);
+  near([a*cos(t)-b*sin(t),a*sin(t)+b*cos(t)],[cos(m*t),sin(m*t)]);
+  near(rate+correction,m);
+ }
 });
-test('The covering lemma requires a chart at the point',()=>{
- assert.match(show('bridge',.5),/θ₂/);
- assert.match(show('bridge',.5,[],true),/No bridge/);
- assert.match(show('bridge',.15,[],true),/θ₁/);
- assert.match(show('subatlas',2/3),/same completion/);
- assert.match(show('subatlas',1),/lost/);
+test('Transported difference quotients converge to the cylinder projection',()=>{
+ for(const h of [1.25,.1,.001]){
+  const v=field(0,h,1).V;
+  near(quotient(h),[(v[0]-1)/h,v[2]/h]);
+ }
+ const [x,,z]=field(.85,0,1).tangent;
+ near(quotient(1e-8),[x,z]);
+ near(quotient(0),[x,z]);
 });
-test('Projective charts switch at vertical and horizontal lines',()=>{
- assert.match(show('reciprocal',.5),/t<\/i> = 0 .*s = —/);
- assert.match(show('reciprocal',1),/t<\/i> = — .*s = 0/);
- assert.match(show('reciprocal',.75),/1.00 .*s = 1.00/);
+function checkParallel(path,t){
+ const {p,V}=path(t);
+ near(dot(p,p),1);near(dot(p,V),0);near(dot(V,V),1);
+ near(hypot(...project(derivative(u=>path(u).V,t),p)),0);
+}
+test('Along a latitude the derivative has no tangential component',()=>{
+ for(const b of [0,PI/6,PI/3])for(const initial of [-1,0,1,PI])
+  for(const t of [0,1.2,PI,6.28])checkParallel(u=>latitude(u,b,initial),t);
 });
-test('The identity and the cubic map have different chart expressions',()=>{
- assert.match(show('rulers',.75),/u = 0.13 .*0.13/);
- assert.match(show('rulers',.75,[],true),/u = 0.13 .*0.50/);
+test('The equator returns every heading and 30° latitude reverses it',()=>{
+ for(const start of [0,.42,1,PI/2,PI]){
+  for(const b of [0,PI/6]){
+   const end=latitude(2*PI,b,start),init=latitude(0,b,start);
+   near(end.p,init.p);near(end.V,scale(init.V,b?-1:1));
+  }
+ }
+});
+test('The two routes meet, are parallel on each leg and differ by the span',()=>{
+ for(const w of [0,.1,PI/2,2*PI/3]){
+  for(const pole of [true,false]){
+   for(const t of [.1,.49,.51,.91])checkParallel(u=>route(u,w,pole),t);
+   near(route(.5,w,pole).V,route(.5+1e-9,w,pole).V);
+  }
+  near(route(0,w,true).V,route(0,w,false).V);
+  near(route(1,w,true).p,route(1,w,false).p);
+  near(dot(route(1,w,true).V,route(1,w,false).V),cos(w));
+ }
+});
+test('The drawings use finite coordinates at special and intermediate values',()=>{
+ const check=(...args)=>args.filter(v=>typeof v==='number').forEach(v=>assert.ok(Number.isFinite(v)));
+ const gradient=()=>({addColorStop:check});
+ const draw=illustrator(new Proxy({createRadialGradient:gradient,createLinearGradient:gradient},{get:(obj,k)=>obj[k]??check}));
+ for(const t of [0,.27,.5,.99,1]){
+  draw.hero(.2,.5,t);
+  draw.difference(1.6*t,1);
+  draw.difference(1.6,t);
+  draw.triangle(t,PI/2);
+  draw.lap(t,t,0);
+  for(const mode of [0,1]){
+   draw.sheet(t,mode,0);
+   draw.frame(2*PI*t,mode);
+  }
+ }
 });

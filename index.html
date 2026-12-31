@@ -3,37 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a101b">
-<title>Tangent Space · Lecture 1</title>
+<meta name="theme-color" content="#090f1a">
+<meta name="description" content="Bend a sheet, turn a frame and carry a vector around a sphere. Two interactive studies of covariant differentiation and parallel transport.">
+<title>Tangent Space</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
- <div class="brand"><svg id="mark" viewBox="0 0 48 41" aria-hidden="true"></svg>Tangent Space</div>
- <div class="course">80608 <span>/</span> Differential Geometry</div>
- <button id="index" aria-haspopup="dialog"><svg viewBox="0 0 22 16"><path d="M1 2H21 M1 8H21 M1 14H15"/></svg>Lecture 01 <span class="navlabel">· Scenes</span></button>
+ <a class="brand" href="#home" aria-label="Tangent Space home"><svg id="mark" viewBox="0 0 48 41" aria-hidden="true"></svg>Tangent Space</a>
+ <button id="menu" aria-haspopup="dialog"><svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 2H21 M1 8H21 M1 14H15"/></svg>Studies</button>
 </header>
 <main>
- <div class="intro">
+ <section id="home">
+  <div class="eyebrow">Two interactive studies</div>
+  <h1>Which way is<br> <em>straight?</em></h1>
+  <nav id="chapters" aria-label="Topics">
+   <a href="#covariant-derivative"><small>01</small><span>Covariant derivative</span><i>↗</i></a>
+   <a href="#parallel-transport"><small>02</small><span>Parallel transport</span><i>↗</i></a>
+  </nav>
+ </section>
+ <section id="study" hidden>
   <div id="tag" class="eyebrow"></div>
-  <h1 id="title" aria-live="polite"></h1>
+  <h1 id="title"></h1>
   <p id="guide"></p>
-  <div id="readout" aria-live="off"></div>
-  <div class="links"><button id="compare" hidden></button><button id="math" aria-haspopup="dialog">See the math<span>↗</span></button></div>
- </div>
+  <div id="readout"></div>
+  <p id="result"></p>
+  <button id="math" aria-haspopup="dialog">See the math <span>↗</span></button>
+ </section>
  <div class="figure">
-  <canvas id="art" tabindex="0" role="img"></canvas>
-  <div class="slider">
-   <div class="track"><button id="start"></button><input type="range" id="control" min="0" max="1000" value="0"><button id="end"></button></div>
+  <canvas id="art" role="img" tabindex="0"></canvas>
+  <div id="invitation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-4-4 4 4-4 4m-10 0-4-4 4-4M12 3v18m-4-4 4 4 4-4M8 7l4-4 4 4"/></svg>Drag to rotate</div>
+  <div id="controls" hidden>
+   <div id="choice" hidden><button id="modeA"></button><button id="modeB"></button></div>
+   <div class="track" id="extra">
+    <label for="parameter"></label><input type="range" id="parameter"><output for="parameter"></output>
+   </div>
+   <div class="track">
+    <button id="play"></button><label for="control"></label><input type="range" id="control"><output for="control"></output>
+   </div>
   </div>
  </div>
 </main>
-<footer>
- <div id="count" aria-live="polite"></div>
- <nav id="steps" aria-label="Lecture 1 scenes"></nav>
- <div class="next"><button id="prev" aria-label="Previous scene">←</button><button id="next"><span id="nextName"></span> <span>→</span></button></div>
+<footer hidden>
+ <nav id="steps" aria-label="Study sections"></nav>
+ <div class="next"><a id="prev" aria-label="Previous">←</a><a id="next"></a></div>
 </footer>
-<dialog id="sheet" aria-label="Lecture 1"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
+<dialog id="sheet" aria-labelledby="heading"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
 <script src="scenes.js"></script>
 <script src="geometry.js"></script>
 <script src="illustrations.js"></script>
