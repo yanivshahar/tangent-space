@@ -4,38 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a101b">
-<title>Moving Frames · Charts</title>
+<title>Tangent Space · Lecture 1</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
- <div class="brand"><svg id="mark" viewBox="0 0 48 41" aria-hidden="true"></svg>Moving Frames</div>
+ <div class="brand"><svg id="mark" viewBox="0 0 48 41" aria-hidden="true"></svg>Tangent Space</div>
  <div class="course">80608 <span>/</span> Differential Geometry</div>
- <button id="index" aria-haspopup="dialog"><svg viewBox="0 0 22 16"><path d="M1 2H21 M1 8H21 M1 14H15"/></svg>Scenes</button>
+ <button id="index" aria-haspopup="dialog"><svg viewBox="0 0 22 16"><path d="M1 2H21 M1 8H21 M1 14H15"/></svg>Lecture 01 <span class="navlabel">· Scenes</span></button>
 </header>
 <main>
  <div class="intro">
   <div id="tag" class="eyebrow"></div>
-  <h1 id="title"></h1>
+  <h1 id="title" aria-live="polite"></h1>
   <p id="guide"></p>
   <div id="readout" aria-live="off"></div>
-  <button id="math" aria-haspopup="dialog">See the math<span>↗</span></button>
+  <div class="links"><button id="compare" hidden></button><button id="math" aria-haspopup="dialog">See the math<span>↗</span></button></div>
  </div>
  <div class="figure">
   <canvas id="art" tabindex="0" role="img"></canvas>
   <div class="slider">
-   <div class="track"><label for="control" id="start"></label><input type="range" id="control" min="0" max="1000" value="0"><label for="control" id="end"></label></div>
+   <div class="track"><button id="start"></button><input type="range" id="control" min="0" max="1000" value="0"><button id="end"></button></div>
   </div>
  </div>
 </main>
 <footer>
- <div id="count"></div>
+ <div id="count" aria-live="polite"></div>
  <nav id="steps" aria-label="Lecture 1 scenes"></nav>
  <div class="next"><button id="prev" aria-label="Previous scene">←</button><button id="next"><span id="nextName"></span> <span>→</span></button></div>
 </footer>
-<dialog id="sheet"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
+<dialog id="sheet" aria-label="Lecture 1"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
 <script src="scenes.js"></script>
 <script src="geometry.js"></script>
+<script src="illustrations.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

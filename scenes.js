@@ -1,4 +1,6 @@
-const scenes = [
+// One scene for each new idea, ordered by the lecture's definitions and examples.
+// Earlier surface studies use their own projection and picking functions.
+const surfaces = [
  {
   id:'charts', name:'Hemisphere charts', topic:'Charts',
   title:['A sphere,','on paper.'],
@@ -36,3 +38,132 @@ const scenes = [
   proof:'<p>Two topological charts on the real line assign <em>u = x</em> and <em>v = x³</em>. Each has a continuous inverse.</p><p>In one direction the transition is v = u³. Its derivative 3u² vanishes at zero. In the other direction the cube root has no finite derivative there.</p><p>There is a short proof using the chain rule. If the inverse were differentiable, the derivative of the identity at zero would have to equal that inverse derivative times zero. This would say 1 = 0.</p><p>The endpoint graphs are the two transition maps. Intermediate positions illustrate the exchange of axes.</p>'
  }
 ];
+surfaces.forEach((s,mesh)=>Object.assign(s,{mesh,initial:s.value/1000}));
+surfaces[2].toggle=['Show single cone','Show double cone'];
+surfaces[3].steps=1;
+const groups=['Local coordinates','Examples','Where the definition fails','Smooth charts','The maximal atlas theorem','Smooth structures','Try the proofs'];
+function scene(id,name,ref,title,prompt,ends,initial,heading,proof,options={}){
+ return {id,name,source:ref,title:title.split('|'),prompt,ends:ends.split('|'),initial,heading,
+ proof:proof.split('\n').map(s=>'<p>'+s+'</p>').join(''),...options}
+}
+const chapter=[
+[
+ scene('pendulum','The circle','Opening · page 1','One turn,|one jump.','Drag the <b>pendulum</b> past the cut. Move the cut and try again. Can you get rid of the jump?','Cut at top|Cut below',0,'The circle needs more than one chart',
+ `A fixed-length pendulum can point in any direction. Its positions form the circle S¹. Near any one position a real angle is enough. The gold ruler displays the angle measured clockwise from the cut.
+Remove one point and the remaining circle maps continuously and bijectively to the open interval (0, 2π), with continuous inverse. At the cut itself this chart has no value.
+<b>Why the jump persists.</b> After a full circuit a continuously unwrapped angle would have changed by 2π, yet a single-valued function must give the same number at the same point. Moving the cut changes where that conflict appears.`,
+ {cursor:[.342,0],alt:'A circular scale and a straight ruler share a gold marker. Drag around the circle or use arrow keys to change angle. The slider relocates the open seam.'}),
+ scene('open','Manifolds and charts','Definitions 1.1–1.2 · Example 1.3','Room to|move.','Drag the <b>point</b> toward the edge. Shrink its neighborhood until the whole open disk fits.','Tiny disk|Large disk',.54,'What makes a space a manifold?',
+ `An n-manifold without boundary has three properties. It is <b>locally Euclidean</b> of dimension n, <b>Hausdorff</b> and <b>second-countable</b>. The last two mean that distinct points have disjoint neighborhoods and that a countable collection of open sets forms a basis.
+A chart φ takes an open neighborhood U homeomorphically to an open set Ω in ℝⁿ. In other words it is a continuous bijection with continuous inverse. The inverse is a local parametrization. Invariance of dimension makes n intrinsic.
+Here the region is an open disk in ℝ². The identity is already a chart. Every interior point p admits a disk of radius at most 1 − ‖p‖. A disk too large for this point can always be made smaller. Dotted boundaries are excluded.`,
+ {cursor:[.41,-.27],alt:'A smaller open disk centered on a movable point inside a larger one. Move the center with the arrows or drag.'})
+],[
+ surfaces[0],surfaces[1],
+ scene('lines','Projective space','Example 1.6 · page 2','One line,|two ends.','Rotate the line through the origin. Watch its two ends exchange places after a half turn.','0°|180°',.19,'A line is a point of projective space',
+ `Real projective space ℝPⁿ consists of lines through the origin in ℝⁿ⁺¹. Any nonzero vector represents its line. Multiplying it by any nonzero scalar gives the same point.
+A line meets the unit sphere at opposite points, so ℝPⁿ is the sphere with antipodal points identified. The finite antipodal action gives a Hausdorff, second-countable quotient.
+On the region xᵢ ≠ 0, divide the whole vector by xᵢ. Drop the resulting 1 to get n coordinates. To invert, insert 1 and take the line spanned by the vector. These charts cover because some coordinate is nonzero. Here ℝP¹ has one degree of freedom.`),
+ scene('levels','Regular level sets','Example 1.7 · page 2','One equation,|one curve.','Lift the cutting plane through the bowl. What happens to the circle at the very bottom?','Below zero|Above zero',.74,'The rank condition does the work',
+ `For F(x,y) = x² + y², the waterline F = c is a circle of radius √c when c &gt; 0. Its differential (2x, 2y) is nonzero there. One coordinate can be solved for locally in terms of the other.
+At c = 0 only the origin remains. The derivative vanishes there, so the regular level set theorem gives no dimension guarantee. For c &lt; 0 the set is empty and regularity is vacuous.
+<b>General form.</b> For a smooth F from ℝⁿ⁺ᵏ to ℝᵏ with surjective differential at every point of F⁻¹(c), the implicit function theorem makes the nonempty fiber locally a graph over n variables. These graph charts make it an n-manifold.`,
+ {stops:[.2],toggle:['Set c = 0','Return to circle'],preset:[.2,.74]})
+],[
+ scene('crossing','Four branches','Example 1.8 · page 3','Where paths|cross.','Remove the center of each small neighborhood. Count the ways out. Can a chart change that number?','Intact|Open a gap',0,'A punctured interval has two sides',
+ `Away from the origin, xy = 0 looks locally like an open interval. Removing a point leaves two branches in a small interval. At the origin every sufficiently small disk meets all four arms.
+Suppose an interval chart existed there. Shrink its interval until the preimage lies in that disk. Being open about the origin it still meets all four arms, which cannot connect without the center. This contradicts the two components of a punctured interval.
+The enlarged gap just makes the effect of deleting a single point visible.`),
+ surfaces[2],
+ scene('origins','Two origins','Example 1.10 · page 3','Two zeros,|one limit.','Shrink both neighborhoods. The two zeros stay distinct. Can you lose the <b>shared points</b>?','Wide|Tiny',.28,'Why Hausdorff matters',
+ `Take two real lines. Identify their matching points at every x ≠ 0, but keep 0₁ and 0₂ distinct. The drawing separates the two copies so you can see which points are identified.
+Each copy gives an open line chart. Together their two countable bases are countable. Yet every neighborhood of either origin contains a punctured interval around zero. The two intervals must overlap. The highlighted bridges are shared nonzero points.
+Thus 1/n converges to both origins. In a Hausdorff space disjoint neighborhoods would make two distinct limits impossible.`,
+ {toggle:['Separate the lines','Identify nonzero points']}),
+ scene('basis','A countable basis','Example 1.11 · page 3','A line for|every real.','Scan the stack. Each line is open on its own. Can one basis element serve two different lines?','Fewer lines|More lines',.32,'Why second-countability matters',
+ `A basis is a family of open sets such that any open neighborhood of a point contains a basis element around that point. On a single line the intervals with rational endpoints give a countable basis.
+Take a disjoint copy of ℝ for each real number. In the disjoint union topology each line is open. At a chosen point on each line, a basis must supply a nonempty set contained in that line. Those sets must all be different.
+There are uncountably many lines. No countable basis can do this, though the space is locally Euclidean and Hausdorff. The drawing is a finite sample. Its vertical gaps represent separate components, not ordinary distances in the plane.`,
+ {cursor:[.52,0],alt:'A stack of disjoint lines. Drag vertically to highlight a basis interval on a different line. The slider changes the sample size.'})
+],[
+ surfaces[3],
+ scene('transition','Chart transitions','Definition 2.2 · page 3','One point,|two names.','Slide the point through the overlap. One chart uses x, the other uses eˣ. Follow the same point on both rulers.','Left edge|Right edge',.57,'A change of coordinates',
+ `Let φ(x) = x on (−2, 1) and ψ(x) = eˣ on (−1, 2). Each is a homeomorphism onto an open interval. Only points in (−1, 1) have both coordinates.
+On that overlap ψ ∘ φ⁻¹ sends u to eᵘ. Its inverse is log v. Both are smooth on their open domains. This is a <b>diffeomorphism</b>, exactly the condition for smooth compatibility.
+In general test φ(U ∩ V) → ψ(U ∩ V) in both directions. If U ∩ V is empty, there is nothing to test. Compatibility there is automatic.`),
+ scene('atlas','A smooth atlas','Definition 2.3 · page 4','Mind the|gaps.','Widen these three open arcs until every point has a chart. Are touching ends enough?','Short arcs|Long arcs',.35,'Two jobs for an atlas',
+ `A smooth atlas is a collection of charts that <b>covers</b> the manifold and has <b>smooth transitions</b> on every overlap. Coverage gives a coordinate system at each point. Compatibility lets calculus agree when two are available.
+The three arcs have centers 120° apart. Each uses signed angle from its own center. Its endpoints are missing. At exactly 120° width, three points remain uncovered. Above 120° every point is covered.
+On each connected overlap the coordinates differ by a constant, so the changes and their inverses are smooth. The concentric bands show domains on the same circle.`,{stops:[.5]}),
+ scene('maximal','Smooth structures','Definition 2.4 · page 4','Which charts|belong?','Vary a in v = u³ + au. Watch the slope at zero. When can the standard atlas admit this ruler?','a = 0|a = 1',.45,'A complete collection of compatible charts',
+ `A smooth structure is a maximal smooth atlas. It already contains every chart compatible with each chart in it. A smooth manifold is a topological manifold together with such a structure.
+Test v = u³ + au against the identity chart on ℝ. For a &gt; 0 the derivative 3u² + a stays positive and the map increases onto ℝ. Its inverse is smooth everywhere by the inverse function theorem. At a = 0 the cube root fails the test.
+A chart is smooth relative to a structure. Even the rejected ruler can generate its own smooth structure. Maximality always refers to the chosen atlas.`)
+],[
+ scene('bridge','The covering lemma','Lemma 3.1 · pages 4–5','Bridge the|overlap.','Move p across the common domain. Follow the middle chart that lets you test a coordinate change in two steps.','Left|Right',.38,'Compatibility can be checked locally',
+ `Suppose charts φ and ψ are each compatible with every chart of a covering smooth atlas A₀. At p in their overlap, pick a chart θ of A₀ containing p.
+<b>Factor near p.</b> ψ ∘ φ⁻¹ = (ψ ∘ θ⁻¹) ∘ (θ ∘ φ⁻¹). Both factors are smooth diffeomorphisms where defined. This works near each point, so both the transition and its inverse are smooth everywhere on the overlap.
+If A₀ ⊂ A are smooth atlases, any chart compatible with A₀ is therefore compatible with every chart of A. The converse follows by inclusion. Without coverage an intermediate chart can miss the very point that causes trouble.`,
+ {toggle:['Remove the middle chart','Restore the cover']}),
+ scene('completion','Maximal atlas theorem','Theorem 3.2 · page 5','One atlas,|one completion.','Step through the proof. The moving boundary gathers all charts that pass the same compatibility test.','Start|Unique',0,'Existence, maximality and uniqueness',
+ `Given a smooth atlas A, let Ā consist of all topological charts compatible with every member of A. The dots illustrate a few charts. The collection itself need not be finite.
+<b>Existence.</b> A ⊂ Ā gives coverage. Any two members of Ā are compatible by the covering lemma, so Ā is a smooth atlas.
+<b>Maximality.</b> A chart compatible with all of Ā is compatible with the smaller A. It is already in Ā by definition.
+<b>Uniqueness.</b> If B is any maximal atlas containing A, every member of B passes the test, so B ⊂ Ā. Every member of Ā is then compatible with B and must already belong to it. Thus B = Ā.`,
+ {steps:3}),
+ scene('subatlas','A smaller test set','Remark 3.3 · page 5','Keep just|enough.','Remove redundant charts one at a time. Watch the strip beneath them. When does the test lose a point?','All charts|One chart',0,'The same calculus from fewer charts',
+ `If a subcollection A₀ of a smooth atlas A still covers M, the covering lemma says the charts compatible with A₀ and those compatible with A are identical. Their maximal completions coincide.
+The strip shows the open interval (−1, 1). The long left and right charts overlap around zero. The shorter charts provide extra coordinates but are unnecessary. After a gap appears, the remaining family is no longer an atlas of the whole interval.
+Two smooth atlases give the same maximal atlas precisely when their union is a smooth atlas. One direction follows because both lie in a common smooth atlas. For the other, apply the covering lemma to each inside their union.`,
+ {steps:3})
+],[
+ scene('standard','The standard line','Example 4.1 · page 5','A new scale,|the same line.','Drag along the line. Compare ordinary coordinates with the exponential ruler. Run the change backward.','−2|2',.61,'Starting with the identity',
+ `The identity chart on ℝⁿ covers the whole space. Its maximal completion contains exactly the charts U → Ω that are ordinary diffeomorphisms between open subsets of ℝⁿ.
+In one dimension the map x ↦ eˣ takes ℝ onto the open interval (0, ∞). The inverse log is smooth there. The lower ruler gets compressed toward zero without ever including it. Both rulers describe the standard smooth structure.`,
+ {toggle:['Read backward','Read forward']}),
+ scene('hemispheres','Hemisphere overlap','Example 4.2 · page 5','Drop a|different axis.','Move p through the patch with x and z positive. Compare its shadows on two coordinate disks.','Near z-axis|Near x-axis',.53,'Insert, then delete',
+ `Use φ_z(p) = (x,y) where z &gt; 0 and φ_x(p) = (y,z) where x &gt; 0. The common domain has both signs positive. For clarity the drawing uses a slice at constant y.
+Recover z = √(1 − x² − y²), then drop x. The inverse reinserts x = √(1 − y² − z²) and drops z. Each square root has strictly positive input on the overlap.
+In higher dimensions choose the required sign each time. The 2(n + 1) hemisphere charts cover the sphere since some coordinate is nonzero. They give a smooth atlas. A nonempty compact manifold of positive dimension cannot have one global chart, since its image would be both compact and open in ℝⁿ.`),
+ scene('stereo','Stereographic charts','Example 4.2 · page 5','From pole|to plane.','Slide p along a meridian. Follow both rays to the equator. What stays fixed when one image shoots away?','South|North',.64,'Two projections, one inversion',
+ `On the unit sphere write p = (x,z) with horizontal vector x. Projection from N gives u = x/(1 − z) and from S gives v = x/(1 + z). The two poles are excluded from the common domain. The drawing shows a meridian, with the equatorial plane seen edge-on.
+Since ‖x‖² = (1 − z)(1 + z), we have v = u/‖u‖². Their radii multiply to one. This inversion is smooth away from zero and is its own inverse.
+Each projection is a chart onto ℝⁿ. From the north chart recover p = (2u, ‖u‖² − 1)/(1 + ‖u‖²). For the south chart reverse the last sign. The two charts cover the sphere.`),
+ scene('reciprocal','Projective transitions','Example 4.3 · page 6','Turn the|ruler.','Rotate the line. Mark where it meets x = 1 and y = 1. At a horizontal or vertical line, which ruler still works?','−90°|90°',.72,'Reciprocal slopes',
+ `On ℝP¹ use t = y/x for x ≠ 0 and s = x/y for y ≠ 0. The normalized representatives are (1,t) and (s,1). Every line meets at least one of those two rulers.
+On their overlap t ≠ 0 and s = 1/t. The transition is smooth on both components of its domain and is its own inverse. A missing intersection at a parallel line is a chart boundary, not a singularity of the projective line.
+In ℝPⁿ insert 1 in the old position, divide all coordinates by the new nonzero pivot and delete that pivot. The rational expressions are smooth on the overlap in both directions.`,
+ {stops:[.5]}),
+ scene('rulers','Two smooth structures','Example 4.4 · page 6','Different, yet|diffeomorphic.','Read x through the cubic chart. Switch the underlying map. Which choice makes the coordinate graph a straight line?','−1|1',.86,'The map matters',
+ `The atlases generated by id and ψ(x) = x³ are distinct because their transition has a nonsmooth inverse at zero. Give the source the ψ-structure and the target its standard structure.
+For the set map F(x) = x³ the coordinate expression is id ∘ F ∘ ψ⁻¹(u) = u. It and its inverse are smooth. This proves the resulting manifolds are diffeomorphic.
+For the identity set map the expression is ∛u. This fails to be differentiable at zero. Thus the identity does not implement that diffeomorphism.`,
+ {toggle:['Use the identity map','Use the cubic map'],stops:[.5]})
+]];
+function exercise(id,number,name,title,prompt,ends,initial,hint,answer,options={}){
+ return scene(id,name,'Exercise 5.'+number+' · page 6',title,prompt,ends,initial,name,answer,{hint,exercise:true,...options});
+}
+chapter.push([
+ exercise('exercise-1',1,'Two sphere atlases','Match the|two maps.','From the upper hemisphere, send p to a pole chart. Can both coordinate changes be smooth everywhere they need to be?','Near rim|Near pole',.32,
+ 'Reconstruct the missing coordinate first. For the reverse direction use the explicit inverse of stereographic projection.',
+ `On a hemisphere insert the missing coordinate ±√(1 − ‖y‖²). Its argument is strictly positive. Project by dividing the horizontal coordinates by 1 ∓ z, which is nonzero on the common domain.
+Conversely the inverse pole chart gives (2u, ±(‖u‖² − 1))/(1 + ‖u‖²). Delete the appropriate hemisphere coordinate. All denominators are positive and the hemisphere sign is fixed by the overlap.
+Both directions are smooth for any hemisphere and either pole. The union is a smooth atlas, so both completions are equal.`,{toggle:['Project from south','Project from north']}),
+ exercise('exercise-2',2,'Cover the projective line','Find the|blind spots.','Turn one line through 180°. Find where each chart fails. Prove their transition is smooth in both directions.','Horizontal|Half turn',.22,
+ 'Write the same line using (1,t) and (s,1). Which scalar relates them?',
+ `A nonzero pair cannot have both x = 0 and y = 0. Thus at least one of the two normalizations y/x and x/y exists. The vertical line only has the second and the horizontal line only has the first.
+On the overlap t and s are nonzero and st = 1. The reciprocal is smooth there and its own inverse. In any dimension the new coordinates are ratios with a nonvanishing denominator, and reversing pivots gives the smooth inverse.`,{stops:[.5]}),
+ exercise('exercise-3',3,'A missing test','Hide the|bad point.','A test chart sees only x &gt; 0. Try the cubic ruler there, then restore the whole line. What escaped the test?','−1|1',.5,
+ 'Look at the slope at the single point where the inverse function theorem cannot help.',
+ `Take A₀ to consist of the identity restricted to (0,∞), inside the standard maximal atlas on ℝ. The global chart x ↦ x³ is compatible with A₀ since both the cube and the cube root are smooth on (0,∞).
+It is incompatible with the global identity because ∛u lacks a finite derivative at zero. Thus testing against a family missing part of the space is insufficient.`,{toggle:['Test the whole line','Restrict to x > 0'],stops:[.5]}),
+ exercise('exercise-4',4,'The pointed cone','Flatten the|sharp tip.','Lower the cone onto its shadow. Can you build an inverse even at its tip? Which coordinates make it smooth?','Cone|Plane',.15,
+ 'Try keeping the first two coordinates. Continuity and ordinary differentiability in the ambient space are different tests.',
+ `Projection (x,y,z) ↦ (x,y) has continuous inverse (x,y) ↦ (x,y,√(x²+y²)). It is a homeomorphism onto ℝ², so the single cone is a Hausdorff, second-countable topological surface.
+Use this projection as one global chart and take its maximal completion. The projection is a diffeomorphism in this structure. The inclusion into ℝ³ still fails to be differentiable at the tip because the norm is not differentiable at zero.`),
+ exercise('exercise-5',5,'Which diffeomorphism?','Choose the|right map.','Start with the identity between the cubic line and the ordinary line. Try the other map. Which inverse passes the derivative test?','−1|1',.5,
+ 'Compute the expression of each map in the source coordinate u = x³ and the target coordinate v = x.',
+ `The identity and cube charts cannot lie in one smooth atlas, since the derivative of the inverse transition at zero does not exist. Their maximal completions therefore differ.
+From the cubic line to the ordinary line the identity has expression v = ∛u. It is not a diffeomorphism. In contrast F(x) = x³ has expression v = u and the inverse expression is also the identity, so F is a diffeomorphism.`,{toggle:['Use the cubic map','Use the identity map'],stops:[.5]})
+]);
+const scenes=chapter.flatMap((set,group)=>set.map(s=>({...s,group})));
